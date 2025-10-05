@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import { withPageAuth } from '@/lib/auth-hooks';
 
 interface WoodSeller {
   _id: string;
@@ -39,7 +40,7 @@ interface WoodPurchase {
   updatedAt: string;
 }
 
-export default function WoodPurchasesPage() {
+function WoodPurchasesPage() {
   const [purchases, setPurchases] = useState<WoodPurchase[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -279,3 +280,5 @@ export default function WoodPurchasesPage() {
     </div>
   );
 }
+
+export default withPageAuth(WoodPurchasesPage, 'admin');

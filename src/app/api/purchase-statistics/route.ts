@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import connectDB from '@/lib/mongodb';
 import { WoodPurchase } from '@/models/WoodPurchase';
-import { WoodSeller } from '@/models/WoodSeller';
+// Import WoodSeller เพื่อให้ Mongoose รู้จัก schema
+import '@/models/WoodSeller';
 
 // GET - ดึงสถิติการซื้อไม้
 export async function GET(request: NextRequest) {

@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Package, ArrowLeft, Save } from 'lucide-react';
+import Link from 'next/link';
+import { withPageAuth } from '@/lib/auth-hooks';
 
 interface WoodSeller {
   _id: string;
@@ -30,7 +33,7 @@ interface DocumentAIData {
   balance?: number;
 }
 
-export default function WoodPurchasePage() {
+function WoodPurchasePage() {
   const [licensePlate, setLicensePlate] = useState('');
   const [seller, setSeller] = useState<WoodSeller | null>(null);
   const [isSearching, setIsSearching] = useState(false);
@@ -252,324 +255,400 @@ export default function WoodPurchasePage() {
   };
 
   return (
-    <div className="container mx-auto p-6 max-w-4xl">
-      <h1 className="text-3xl font-bold mb-6">ระบบซื้อไม้</h1>
-
-      <Tabs defaultValue="search" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="search">ค้นหาคนขายไม้</TabsTrigger>
-          <TabsTrigger value="purchase" disabled={!seller}>บันทึกการซื้อไม้</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="search" className="space-y-6">
-          <Card className="p-6">
-            <h2 className="text-xl font-semibold mb-4">ค้นหาคนขายไม้</h2>
-
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="licensePlate">ทะเบียนรถ</Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="licensePlate"
-                    value={licensePlate}
-                    onChange={(e) => setLicensePlate(e.target.value.toUpperCase())}
-                    placeholder="เช่น กข-1234"
-                    className="flex-1"
-                  />
-                  <Button onClick={searchSeller} disabled={isSearching}>
-                    {isSearching ? 'กำลังค้นหา...' : 'ค้นหา'}
-                  </Button>
-                </div>
-                {searchError && (
-                  <p className="text-red-500 text-sm mt-1">{searchError}</p>
-                )}
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+      {/* Header */}
+      <div className="bg-white/80 backdrop-blur-sm shadow-sm border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center space-x-4">
+              <div className="p-2 bg-green-100 rounded-lg">
+                <Package className="w-6 h-6 text-green-600" />
               </div>
+              <div>
+                <h1 className="text-xl font-semibold text-gray-900">ระบบซื้อไม้</h1>
+                <p className="text-sm text-gray-600">บันทึกการซื้อไม้ใหม่</p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-3">
+              <Link href="/admin">
+                <Button variant="outline" size="sm" className="flex items-center space-x-2">
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>กลับ</span>
+                </Button>
+              </Link>
+              <Link href="/purchase-dashboard">
+                <Button variant="outline" size="sm">
+                  ดูสถิติ
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
 
-              {seller && (
-                <div className="bg-green-50 p-4 rounded-lg">
-                  <h3 className="font-semibold text-green-800">พบข้อมูลคนขายไม้</h3>
-                  <div className="mt-2 space-y-1 text-sm">
-                    <p><strong>ชื่อ:</strong> {seller.name}</p>
-                    <p><strong>รหัสบัตรประชาชน:</strong> {seller.idCard}</p>
-                    <p><strong>ทะเบียนรถ:</strong> {seller.licensePlate}</p>
-                    {seller.phone && <p><strong>เบอร์โทร:</strong> {seller.phone}</p>}
-                    {seller.address && <p><strong>ที่อยู่:</strong> {seller.address}</p>}
+      {/* Main Content */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <Tabs defaultValue="search" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 bg-white/80 backdrop-blur-sm shadow-sm">
+            <TabsTrigger value="search" className="flex items-center space-x-2">
+              <Package className="w-4 h-4" />
+              <span>ค้นหาคนขายไม้</span>
+            </TabsTrigger>
+            <TabsTrigger value="purchase" disabled={!seller} className="flex items-center space-x-2">
+              <Save className="w-4 h-4" />
+              <span>บันทึกการซื้อไม้</span>
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="search" className="space-y-6">
+            <Card className="bg-white/80 backdrop-blur-sm shadow-lg">
+              <div className="p-6">
+                <h2 className="text-xl font-semibold mb-4 flex items-center space-x-2">
+                  <Package className="w-5 h-5 text-blue-600" />
+                  <span>ค้นหาคนขายไม้</span>
+                </h2>
+
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="licensePlate">ทะเบียนรถ</Label>
+                    <div className="flex gap-2">
+                      <Input
+                        id="licensePlate"
+                        value={licensePlate}
+                        onChange={(e) => setLicensePlate(e.target.value.toUpperCase())}
+                        placeholder="เช่น กข-1234"
+                        className="flex-1"
+                      />
+                      <Button
+                        onClick={searchSeller}
+                        disabled={isSearching}
+                        className="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-200"
+                      >
+                        {isSearching ? 'กำลังค้นหา...' : 'ค้นหา'}
+                      </Button>
+                    </div>
+                    {searchError && (
+                      <p className="text-red-500 text-sm mt-1">{searchError}</p>
+                    )}
+                  </div>
+
+                  {seller && (
+                    <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-lg border border-green-200 shadow-sm">
+                      <h3 className="font-semibold text-green-800 mb-3 flex items-center space-x-2">
+                        <Package className="w-5 h-5" />
+                        <span>พบข้อมูลคนขายไม้</span>
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div className="space-y-2">
+                          <p><strong className="text-green-700">ชื่อ:</strong> <span className="text-gray-700">{seller.name}</span></p>
+                          <p><strong className="text-green-700">รหัสบัตรประชาชน:</strong> <span className="text-gray-700">{seller.idCard}</span></p>
+                          <p><strong className="text-green-700">ทะเบียนรถ:</strong> <span className="text-gray-700">{seller.licensePlate}</span></p>
+                        </div>
+                        <div className="space-y-2">
+                          {seller.phone && <p><strong className="text-green-700">เบอร์โทร:</strong> <span className="text-gray-700">{seller.phone}</span></p>}
+                          {seller.address && <p><strong className="text-green-700">ที่อยู่:</strong> <span className="text-gray-700">{seller.address}</span></p>}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {!seller && searchError && (
+                    <div className="bg-yellow-50 p-4 rounded-lg">
+                      <h3 className="font-semibold text-yellow-800">ไม่พบข้อมูลคนขายไม้</h3>
+                      <p className="text-sm text-yellow-700 mt-1">
+                        กรุณาสร้างข้อมูลคนขายไม้ใหม่
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </Card>
+
+            {/* ฟอร์มสร้างคนขายไม้ใหม่ */}
+            <Card className="bg-white/80 backdrop-blur-sm shadow-lg">
+              <div className="p-6">
+                <h2 className="text-xl font-semibold mb-4 flex items-center space-x-2">
+                  <Package className="w-5 h-5 text-purple-600" />
+                  <span>สร้างข้อมูลคนขายไม้ใหม่</span>
+                </h2>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="name">ชื่อ *</Label>
+                    <Input
+                      id="name"
+                      value={newSellerData.name}
+                      onChange={(e) => setNewSellerData(prev => ({ ...prev, name: e.target.value }))}
+                      placeholder="ชื่อ-นามสกุล"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="idCard">รหัสบัตรประชาชน *</Label>
+                    <Input
+                      id="idCard"
+                      value={newSellerData.idCard}
+                      onChange={(e) => setNewSellerData(prev => ({ ...prev, idCard: e.target.value }))}
+                      placeholder="13 หลัก"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="newLicensePlate">ทะเบียนรถ *</Label>
+                    <Input
+                      id="newLicensePlate"
+                      value={newSellerData.licensePlate}
+                      onChange={(e) => setNewSellerData(prev => ({ ...prev, licensePlate: e.target.value.toUpperCase() }))}
+                      placeholder="เช่น กข-1234"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="phone">เบอร์โทร</Label>
+                    <Input
+                      id="phone"
+                      value={newSellerData.phone}
+                      onChange={(e) => setNewSellerData(prev => ({ ...prev, phone: e.target.value }))}
+                      placeholder="08x-xxx-xxxx"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <Label htmlFor="address">ที่อยู่</Label>
+                    <Input
+                      id="address"
+                      value={newSellerData.address}
+                      onChange={(e) => setNewSellerData(prev => ({ ...prev, address: e.target.value }))}
+                      placeholder="ที่อยู่"
+                    />
                   </div>
                 </div>
-              )}
 
-              {!seller && searchError && (
-                <div className="bg-yellow-50 p-4 rounded-lg">
-                  <h3 className="font-semibold text-yellow-800">ไม่พบข้อมูลคนขายไม้</h3>
-                  <p className="text-sm text-yellow-700 mt-1">
-                    กรุณาสร้างข้อมูลคนขายไม้ใหม่
-                  </p>
-                </div>
-              )}
-            </div>
-          </Card>
-
-          {/* ฟอร์มสร้างคนขายไม้ใหม่ */}
-          <Card className="p-6">
-            <h2 className="text-xl font-semibold mb-4">สร้างข้อมูลคนขายไม้ใหม่</h2>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="name">ชื่อ *</Label>
-                <Input
-                  id="name"
-                  value={newSellerData.name}
-                  onChange={(e) => setNewSellerData(prev => ({ ...prev, name: e.target.value }))}
-                  placeholder="ชื่อ-นามสกุล"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="idCard">รหัสบัตรประชาชน *</Label>
-                <Input
-                  id="idCard"
-                  value={newSellerData.idCard}
-                  onChange={(e) => setNewSellerData(prev => ({ ...prev, idCard: e.target.value }))}
-                  placeholder="13 หลัก"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="newLicensePlate">ทะเบียนรถ *</Label>
-                <Input
-                  id="newLicensePlate"
-                  value={newSellerData.licensePlate}
-                  onChange={(e) => setNewSellerData(prev => ({ ...prev, licensePlate: e.target.value.toUpperCase() }))}
-                  placeholder="เช่น กข-1234"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="phone">เบอร์โทร</Label>
-                <Input
-                  id="phone"
-                  value={newSellerData.phone}
-                  onChange={(e) => setNewSellerData(prev => ({ ...prev, phone: e.target.value }))}
-                  placeholder="08x-xxx-xxxx"
-                />
-              </div>
-
-              <div className="md:col-span-2">
-                <Label htmlFor="address">ที่อยู่</Label>
-                <Input
-                  id="address"
-                  value={newSellerData.address}
-                  onChange={(e) => setNewSellerData(prev => ({ ...prev, address: e.target.value }))}
-                  placeholder="ที่อยู่"
-                />
-              </div>
-            </div>
-
-            <Button
-              onClick={createNewSeller}
-              disabled={isCreatingSeller}
-              className="mt-4"
-            >
-              {isCreatingSeller ? 'กำลังสร้าง...' : 'สร้างข้อมูลคนขายไม้'}
-            </Button>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="purchase" className="space-y-6">
-          <Card className="p-6">
-            <h2 className="text-xl font-semibold mb-4">บันทึกการซื้อไม้</h2>
-
-            {seller && (
-              <div className="bg-blue-50 p-4 rounded-lg mb-6">
-                <h3 className="font-semibold text-blue-800">ข้อมูลคนขายไม้</h3>
-                <div className="mt-2 space-y-1 text-sm">
-                  <p><strong>ชื่อ:</strong> {seller.name}</p>
-                  <p><strong>ทะเบียนรถ:</strong> {seller.licensePlate}</p>
-                </div>
-              </div>
-            )}
-
-            {/* อัปโหลดรูปภาพและ Document AI */}
-            <div className="mb-6">
-              <Label htmlFor="receiptImage">แนบรูปภาพใบเสร็จ (สำหรับ Document AI)</Label>
-              <div className="flex gap-2 mt-2">
-                <Input
-                  id="receiptImage"
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => setSelectedImage(e.target.files?.[0] || null)}
-                  className="flex-1"
-                />
                 <Button
-                  onClick={processDocumentAI}
-                  disabled={!selectedImage || isProcessingDocumentAI}
-                  variant="outline"
+                  onClick={createNewSeller}
+                  disabled={isCreatingSeller}
+                  className="mt-4"
                 >
-                  {isProcessingDocumentAI ? 'กำลังประมวลผล...' : 'ประมวลผล Document AI'}
+                  {isCreatingSeller ? 'กำลังสร้าง...' : 'สร้างข้อมูลคนขายไม้'}
                 </Button>
               </div>
-              {documentAIResult && (
-                <div className="mt-2 p-3 bg-gray-50 rounded text-sm">
-                  <p className="font-semibold">ผลการประมวลผล Document AI:</p>
-                  <p>ความเชื่อมั่น: {documentAIResult.ocrResult?.confidence}%</p>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="purchase" className="space-y-6">
+            <Card className="bg-white/80 backdrop-blur-sm shadow-lg">
+              <div className="p-6">
+                <h2 className="text-xl font-semibold mb-4 flex items-center space-x-2">
+                  <Save className="w-5 h-5 text-green-600" />
+                  <span>บันทึกการซื้อไม้</span>
+                </h2>
+
+                {seller && (
+                  <div className="bg-blue-50 p-4 rounded-lg mb-6">
+                    <h3 className="font-semibold text-blue-800">ข้อมูลคนขายไม้</h3>
+                    <div className="mt-2 space-y-1 text-sm">
+                      <p><strong>ชื่อ:</strong> {seller.name}</p>
+                      <p><strong>ทะเบียนรถ:</strong> {seller.licensePlate}</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* อัปโหลดรูปภาพและ Document AI */}
+                <div className="mb-6">
+                  <Label htmlFor="receiptImage">แนบรูปภาพใบเสร็จ</Label>
+                  <div className="flex gap-2 mt-2">
+                    <Input
+                      id="receiptImage"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => setSelectedImage(e.target.files?.[0] || null)}
+                      className="flex-1"
+                    />
+                    <Button
+                      onClick={processDocumentAI}
+                      disabled={!selectedImage || isProcessingDocumentAI}
+                      variant="outline"
+                    >
+                      {isProcessingDocumentAI ? 'กำลังประมวลผล...' : 'ประมวลผล Document AI'}
+                    </Button>
+                  </div>
+                  {documentAIResult && (
+                    <div className="mt-2 p-3 bg-gray-50 rounded text-sm">
+                      <p className="font-semibold">ผลการประมวลผล AI:</p>
+                      <p>ความเชื่อมั่น: {documentAIResult.ocrResult?.confidence}%</p>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
 
-            {/* ฟอร์มข้อมูลการซื้อไม้ */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="timeIn">เวลารถเข้า *</Label>
-                <Input
-                  id="timeIn"
-                  type="datetime-local"
-                  value={purchaseData.timeIn}
-                  onChange={(e) => setPurchaseData(prev => ({ ...prev, timeIn: e.target.value }))}
-                />
-              </div>
+                {/* ฟอร์มข้อมูลการซื้อไม้ */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="timeIn">เวลารถเข้า *</Label>
+                    <Input
+                      id="timeIn"
+                      type="datetime-local"
+                      value={purchaseData.timeIn}
+                      onChange={(e) => setPurchaseData(prev => ({ ...prev, timeIn: e.target.value }))}
+                    />
+                  </div>
 
-              <div>
-                <Label htmlFor="timeOut">เวลารถออก *</Label>
-                <Input
-                  id="timeOut"
-                  type="datetime-local"
-                  value={purchaseData.timeOut}
-                  onChange={(e) => setPurchaseData(prev => ({ ...prev, timeOut: e.target.value }))}
-                />
-              </div>
+                  <div>
+                    <Label htmlFor="timeOut">เวลารถออก *</Label>
+                    <Input
+                      id="timeOut"
+                      type="datetime-local"
+                      value={purchaseData.timeOut}
+                      onChange={(e) => setPurchaseData(prev => ({ ...prev, timeOut: e.target.value }))}
+                    />
+                  </div>
 
-              <div>
-                <Label htmlFor="receiptNumber">เลขที่ชั่งน้ำหนัก *</Label>
-                <Input
-                  id="receiptNumber"
-                  value={purchaseData.receiptNumber}
-                  onChange={(e) => setPurchaseData(prev => ({ ...prev, receiptNumber: e.target.value }))}
-                  placeholder="เลขที่ใบเสร็จ"
-                />
-              </div>
+                  <div>
+                    <Label htmlFor="receiptNumber">เลขที่ชั่งน้ำหนัก *</Label>
+                    <Input
+                      id="receiptNumber"
+                      value={purchaseData.receiptNumber}
+                      onChange={(e) => setPurchaseData(prev => ({ ...prev, receiptNumber: e.target.value }))}
+                      placeholder="เลขที่ใบเสร็จ"
+                    />
+                  </div>
 
-              <div>
-                <Label htmlFor="weightIn">น้ำหนักเข้า (กก.) *</Label>
-                <Input
-                  id="weightIn"
-                  type="number"
-                  step="0.01"
-                  value={purchaseData.weightIn}
-                  onChange={(e) => setPurchaseData(prev => ({ ...prev, weightIn: e.target.value }))}
-                  placeholder="0.00"
-                />
-              </div>
+                  <div>
+                    <Label htmlFor="weightIn">น้ำหนักเข้า (กก.) *</Label>
+                    <Input
+                      id="weightIn"
+                      type="number"
+                      step="0.01"
+                      value={purchaseData.weightIn}
+                      onChange={(e) => setPurchaseData(prev => ({ ...prev, weightIn: e.target.value }))}
+                      placeholder="0.00"
+                    />
+                  </div>
 
-              <div>
-                <Label htmlFor="weightOut">น้ำหนักออก (กก.) *</Label>
-                <Input
-                  id="weightOut"
-                  type="number"
-                  step="0.01"
-                  value={purchaseData.weightOut}
-                  onChange={(e) => setPurchaseData(prev => ({ ...prev, weightOut: e.target.value }))}
-                  placeholder="0.00"
-                />
-              </div>
+                  <div>
+                    <Label htmlFor="weightOut">น้ำหนักออก (กก.) *</Label>
+                    <Input
+                      id="weightOut"
+                      type="number"
+                      step="0.01"
+                      value={purchaseData.weightOut}
+                      onChange={(e) => setPurchaseData(prev => ({ ...prev, weightOut: e.target.value }))}
+                      placeholder="0.00"
+                    />
+                  </div>
 
-              <div>
-                <Label htmlFor="netWeight">น้ำหนักสุทธิ (กก.) *</Label>
-                <Input
-                  id="netWeight"
-                  type="number"
-                  step="0.01"
-                  value={purchaseData.netWeight}
-                  onChange={(e) => setPurchaseData(prev => ({ ...prev, netWeight: e.target.value }))}
-                  placeholder="0.00"
-                />
-              </div>
+                  <div>
+                    <Label htmlFor="netWeight">น้ำหนักสุทธิ (กก.) *</Label>
+                    <Input
+                      id="netWeight"
+                      type="number"
+                      step="0.01"
+                      value={purchaseData.netWeight}
+                      onChange={(e) => setPurchaseData(prev => ({ ...prev, netWeight: e.target.value }))}
+                      placeholder="0.00"
+                    />
+                  </div>
 
-              <div>
-                <Label htmlFor="deductWeight">หักน้ำหนัก (กก.)</Label>
-                <Input
-                  id="deductWeight"
-                  type="number"
-                  step="0.01"
-                  value={purchaseData.deductWeight}
-                  onChange={(e) => setPurchaseData(prev => ({ ...prev, deductWeight: e.target.value }))}
-                  placeholder="0.00"
-                />
-              </div>
+                  <div>
+                    <Label htmlFor="deductWeight">หักน้ำหนัก (กก.)</Label>
+                    <Input
+                      id="deductWeight"
+                      type="number"
+                      step="0.01"
+                      value={purchaseData.deductWeight}
+                      onChange={(e) => setPurchaseData(prev => ({ ...prev, deductWeight: e.target.value }))}
+                      placeholder="0.00"
+                    />
+                  </div>
 
-              <div>
-                <Label htmlFor="productType">ประเภทสินค้า *</Label>
-                <select
-                  id="productType"
-                  value={purchaseData.productType}
-                  onChange={(e) => setPurchaseData(prev => ({ ...prev, productType: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  <div>
+                    <Label htmlFor="productType">ประเภทสินค้า *</Label>
+                    <select
+                      id="productType"
+                      value={purchaseData.productType}
+                      onChange={(e) => setPurchaseData(prev => ({ ...prev, productType: e.target.value }))}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    >
+                      <option value="">เลือกประเภทสินค้า</option>
+                      <option value="ไม้ฟืนเบญ">ไม้ฟืนเบญ</option>
+                      <option value="ไม้เมตรเบญ">ไม้เมตรเบญ</option>
+                      <option value="ไม้ฟืนยูคา">ไม้ฟืนยูคา</option>
+                      <option value="ไม้เมตรยูตา">ไม้เมตรยูตา</option>
+                      <option value="ไม้เข็ม">ไม้เข็ม</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="price">ราคา (บาท/กก.) *</Label>
+                    <Input
+                      id="price"
+                      type="number"
+                      step="0.01"
+                      value={purchaseData.price}
+                      onChange={(e) => setPurchaseData(prev => ({ ...prev, price: e.target.value }))}
+                      placeholder="0.00"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="deductMoney">หักเงิน (บาท)</Label>
+                    <Input
+                      id="deductMoney"
+                      type="number"
+                      step="0.01"
+                      value={purchaseData.deductMoney}
+                      onChange={(e) => setPurchaseData(prev => ({ ...prev, deductMoney: e.target.value }))}
+                      placeholder="0.00"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="balance">คงเหลือ (บาท) *</Label>
+                    <Input
+                      id="balance"
+                      type="number"
+                      step="0.01"
+                      value={purchaseData.balance}
+                      onChange={(e) => setPurchaseData(prev => ({ ...prev, balance: e.target.value }))}
+                      placeholder="0.00"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <Label htmlFor="notes">หมายเหตุ</Label>
+                    <Input
+                      id="notes"
+                      value={purchaseData.notes}
+                      onChange={(e) => setPurchaseData(prev => ({ ...prev, notes: e.target.value }))}
+                      placeholder="หมายเหตุเพิ่มเติม"
+                    />
+                  </div>
+                </div>
+
+                <Button
+                  onClick={submitPurchase}
+                  disabled={isSubmitting}
+                  className="mt-6 w-full h-12 text-base font-medium bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white shadow-lg hover:shadow-xl transition-all duration-200"
                 >
-                  <option value="">เลือกประเภทสินค้า</option>
-                  <option value="ไม้ฟืนเบญ">ไม้ฟืนเบญ</option>
-                  <option value="ไม้เมตรเบญ">ไม้เมตรเบญ</option>
-                  <option value="ไม้ฟืนยูคา">ไม้ฟืนยูคา</option>
-                  <option value="ไม้เมตรยูตา">ไม้เมตรยูตา</option>
-                  <option value="ไม้เข็ม">ไม้เข็ม</option>
-                </select>
+                  {isSubmitting ? (
+                    <div className="flex items-center justify-center">
+                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                      กำลังบันทึก...
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-center">
+                      <Save className="w-5 h-5 mr-2" />
+                      บันทึกข้อมูลการซื้อไม้
+                    </div>
+                  )}
+                </Button>
               </div>
-
-              <div>
-                <Label htmlFor="price">ราคา (บาท/กก.) *</Label>
-                <Input
-                  id="price"
-                  type="number"
-                  step="0.01"
-                  value={purchaseData.price}
-                  onChange={(e) => setPurchaseData(prev => ({ ...prev, price: e.target.value }))}
-                  placeholder="0.00"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="deductMoney">หักเงิน (บาท)</Label>
-                <Input
-                  id="deductMoney"
-                  type="number"
-                  step="0.01"
-                  value={purchaseData.deductMoney}
-                  onChange={(e) => setPurchaseData(prev => ({ ...prev, deductMoney: e.target.value }))}
-                  placeholder="0.00"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="balance">คงเหลือ (บาท) *</Label>
-                <Input
-                  id="balance"
-                  type="number"
-                  step="0.01"
-                  value={purchaseData.balance}
-                  onChange={(e) => setPurchaseData(prev => ({ ...prev, balance: e.target.value }))}
-                  placeholder="0.00"
-                />
-              </div>
-
-              <div className="md:col-span-2">
-                <Label htmlFor="notes">หมายเหตุ</Label>
-                <Input
-                  id="notes"
-                  value={purchaseData.notes}
-                  onChange={(e) => setPurchaseData(prev => ({ ...prev, notes: e.target.value }))}
-                  placeholder="หมายเหตุเพิ่มเติม"
-                />
-              </div>
-            </div>
-
-            <Button
-              onClick={submitPurchase}
-              disabled={isSubmitting}
-              className="mt-6 w-full"
-            >
-              {isSubmitting ? 'กำลังบันทึก...' : 'บันทึกข้อมูลการซื้อไม้'}
-            </Button>
-          </Card>
-        </TabsContent>
-      </Tabs>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 }
+
+export default withPageAuth(WoodPurchasePage, 'admin');

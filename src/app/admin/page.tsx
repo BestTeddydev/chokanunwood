@@ -10,83 +10,75 @@ import {
   Receipt,
   Settings,
   BarChart3,
-  CheckCircle
+  Plus,
+  TrendingUp,
+  Package,
+  DollarSign,
+  Calendar,
+  ArrowRight
 } from 'lucide-react';
-import ReceiptList from '@/components/ReceiptList';
-import ReceiptFormatManager from '@/components/ReceiptFormatManager';
-import SummaryReport from '@/components/SummaryReport';
+import Link from 'next/link';
+import { withPageAuth } from '@/lib/auth-hooks';
 
 interface AdminDashboardProps {
   // Add props here if needed
 }
 
-export default function AdminDashboard({ }: AdminDashboardProps) {
-  const [activeTab, setActiveTab] = useState('receipts');
+function AdminDashboard({ }: AdminDashboardProps) {
+  const [activeTab, setActiveTab] = useState('overview');
   const [user, setUser] = useState<{ name: string; role: string } | null>(null);
+  const [stats, setStats] = useState({
+    totalPurchases: 0,
+    totalAmount: 0,
+    totalSellers: 0,
+    todayPurchases: 0
+  });
 
   useEffect(() => {
     const userData = localStorage.getItem('user');
     if (userData) {
       setUser(JSON.parse(userData));
     }
+
+    // Mock data for now
+    setStats({
+      totalPurchases: 156,
+      totalAmount: 2450000,
+      totalSellers: 23,
+      todayPurchases: 8
+    });
   }, []);
 
-  // const handleReceiptAction = async (receiptId: string, action: 'approve' | 'reject', notes?: string) => {
-  //   try {
-  //     const token = localStorage.getItem('auth-token');
-  //     const response = await fetch('/api/admin/receipts/update', {
-  //       method: 'PUT',
-  //       headers: {
-  //         'Content-Type': 'application/json',
-  //         'Authorization': `Bearer ${token}`
-  //       },
-  //       body: JSON.stringify({
-  //         receiptId,
-  //         status: action === 'approve' ? 'approved' : 'rejected',
-  //         adminNotes: notes
-  //       })
-  //     });
-
-  //     const data = await response.json();
-
-  //     if (response.ok) {
-  //       alert(`ใบเสร็จ${action === 'approve' ? 'อนุมัติ' : 'ปฏิเสธ'}สำเร็จ!`);
-  //       // Refresh the receipt list
-  //       window.location.reload();
-  //     } else {
-  //       alert(data.error || 'เกิดข้อผิดพลาด');
-  //     }
-  //   } catch (error) {
-  //     console.error('Error:', error);
-  //     alert('เกิดข้อผิดพลาดในการดำเนินการ');
-  //   }
-  // };
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('th-TH', {
+      style: 'currency',
+      currency: 'THB'
+    }).format(amount);
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
       {/* Header */}
-      <div className="bg-white shadow-sm border-b">
+      <div className="bg-white/80 backdrop-blur-sm shadow-sm border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            <div>
-              <h1 className="text-xl font-semibold text-gray-900">แผงควบคุมแอดมิน</h1>
-              <p className="text-sm text-gray-600">ระบบจัดการขายไม้</p>
+            <div className="flex items-center space-x-4">
+              <div className="p-2 bg-green-100 rounded-lg">
+                <Package className="w-6 h-6 text-green-600" />
+              </div>
+              <div>
+                <h1 className="text-xl font-semibold text-gray-900">ระบบซื้อไม้</h1>
+                <p className="text-sm text-gray-600">แดชบอร์ดแอดมิน</p>
+              </div>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center space-x-4">
+              <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                แอดมิน
+              </Badge>
               <div className="text-right">
                 <p className="text-sm font-medium text-gray-900">{user?.name}</p>
-                <p className="text-xs text-gray-600">แอดมิน</p>
+                <p className="text-xs text-gray-500">{user?.role}</p>
               </div>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  localStorage.removeItem('auth-token');
-                  localStorage.removeItem('user');
-                  window.location.href = '/auth';
-                }}
-              >
-                ออกจากระบบ
-              </Button>
             </div>
           </div>
         </div>
@@ -94,157 +86,255 @@ export default function AdminDashboard({ }: AdminDashboardProps) {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="receipts">จัดการใบเสร็จ</TabsTrigger>
-            <TabsTrigger value="verify">ยืนยันข้อมูล</TabsTrigger>
-            <TabsTrigger value="formats">ฟอร์แมทใบเสร็จ</TabsTrigger>
-            <TabsTrigger value="reports">รายงานสรุป</TabsTrigger>
-            <TabsTrigger value="settings">การตั้งค่า</TabsTrigger>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4 bg-white/80 backdrop-blur-sm shadow-sm">
+            <TabsTrigger value="overview" className="flex items-center space-x-2">
+              <BarChart3 className="w-4 h-4" />
+              <span>ภาพรวม</span>
+            </TabsTrigger>
+            <TabsTrigger value="purchases" className="flex items-center space-x-2">
+              <Receipt className="w-4 h-4" />
+              <span>จัดการการซื้อไม้</span>
+            </TabsTrigger>
+            <TabsTrigger value="sellers" className="flex items-center space-x-2">
+              <Users className="w-4 h-4" />
+              <span>จัดการผู้ขาย</span>
+            </TabsTrigger>
+            <TabsTrigger value="settings" className="flex items-center space-x-2">
+              <Settings className="w-4 h-4" />
+              <span>การตั้งค่า</span>
+            </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="receipts" className="mt-6">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-semibold">จัดการใบเสร็จ</h2>
-                <div className="flex gap-2">
-                  <Badge variant="secondary">รอตรวจสอบ</Badge>
-                  <Badge variant="default" className="bg-green-500">อนุมัติ</Badge>
-                  <Badge variant="destructive">ปฏิเสธ</Badge>
+          <TabsContent value="overview" className="space-y-6">
+            {/* Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-200">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-blue-100 text-sm font-medium">การซื้อไม้ทั้งหมด</p>
+                      <p className="text-3xl font-bold">{stats.totalPurchases}</p>
+                    </div>
+                    <div className="p-3 bg-blue-400/20 rounded-full">
+                      <Receipt className="w-6 h-6" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-200">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-green-100 text-sm font-medium">ยอดซื้อรวม</p>
+                      <p className="text-2xl font-bold">{formatCurrency(stats.totalAmount)}</p>
+                    </div>
+                    <div className="p-3 bg-green-400/20 rounded-full">
+                      <DollarSign className="w-6 h-6" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-200">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-purple-100 text-sm font-medium">ผู้ขายทั้งหมด</p>
+                      <p className="text-3xl font-bold">{stats.totalSellers}</p>
+                    </div>
+                    <div className="p-3 bg-purple-400/20 rounded-full">
+                      <Users className="w-6 h-6" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gradient-to-br from-orange-500 to-orange-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-200">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-orange-100 text-sm font-medium">ซื้อวันนี้</p>
+                      <p className="text-3xl font-bold">{stats.todayPurchases}</p>
+                    </div>
+                    <div className="p-3 bg-orange-400/20 rounded-full">
+                      <Calendar className="w-6 h-6" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Quick Actions */}
+            <Card className="bg-white/80 backdrop-blur-sm shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <TrendingUp className="w-5 h-5 text-green-600" />
+                  <span>การดำเนินการด่วน</span>
+                </CardTitle>
+                <CardDescription>
+                  เข้าถึงฟีเจอร์หลักได้อย่างรวดเร็ว
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Link href="/wood-purchase">
+                    <Button className="w-full h-20 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white shadow-lg hover:shadow-xl transition-all duration-200">
+                      <div className="flex flex-col items-center space-y-2">
+                        <Plus className="w-6 h-6" />
+                        <span className="font-medium">ซื้อไม้ใหม่</span>
+                      </div>
+                    </Button>
+                  </Link>
+
+                  <Link href="/wood-purchases">
+                    <Button variant="outline" className="w-full h-20 border-2 border-blue-200 hover:border-blue-300 hover:bg-blue-50 transition-all duration-200">
+                      <div className="flex flex-col items-center space-y-2">
+                        <Receipt className="w-6 h-6 text-blue-600" />
+                        <span className="font-medium text-blue-700">ดูรายการซื้อไม้</span>
+                      </div>
+                    </Button>
+                  </Link>
+
+                  <Link href="/purchase-dashboard">
+                    <Button variant="outline" className="w-full h-20 border-2 border-purple-200 hover:border-purple-300 hover:bg-purple-50 transition-all duration-200">
+                      <div className="flex flex-col items-center space-y-2">
+                        <BarChart3 className="w-6 h-6 text-purple-600" />
+                        <span className="font-medium text-purple-700">สถิติการซื้อ</span>
+                      </div>
+                    </Button>
+                  </Link>
                 </div>
-              </div>
+              </CardContent>
+            </Card>
 
-              <ReceiptList isAdmin={true} />
-            </div>
+            {/* Recent Activity */}
+            <Card className="bg-white/80 backdrop-blur-sm shadow-lg">
+              <CardHeader>
+                <CardTitle>กิจกรรมล่าสุด</CardTitle>
+                <CardDescription>
+                  การซื้อไม้ที่เพิ่งเกิดขึ้น
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {[1, 2, 3].map((item) => (
+                    <div key={item} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors duration-200">
+                      <div className="flex items-center space-x-3">
+                        <div className="p-2 bg-green-100 rounded-full">
+                          <Receipt className="w-4 h-4 text-green-600" />
+                        </div>
+                        <div>
+                          <p className="font-medium text-gray-900">การซื้อไม้ #{item}</p>
+                          <p className="text-sm text-gray-600">ผู้ขาย: นายสมชาย ใจดี</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-medium text-green-600">{formatCurrency(15000)}</p>
+                        <p className="text-sm text-gray-500">เมื่อ 2 ชั่วโมงที่แล้ว</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
-          <TabsContent value="verify" className="mt-6">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-semibold">ยืนยันข้อมูลใบเสร็จ</h2>
-                <Button onClick={() => window.open('/admin/verify-receipt', '_blank')}>
-                  <CheckCircle className="h-4 w-4 mr-2" />
-                  เปิดหน้ายืนยันข้อมูล
-                </Button>
-              </div>
-              <Card>
-                <CardHeader>
-                  <CardTitle>ระบบยืนยันข้อมูลใบเสร็จ</CardTitle>
-                  <CardDescription>
-                    อัพโหลดรูปภาพและยืนยันข้อมูลก่อนบันทึกลงฐานข้อมูล
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-gray-600 mb-4">
-                    ใช้ระบบยืนยันข้อมูลเพื่อตรวจสอบและแก้ไขข้อมูลที่ประมวลผลจากรูปภาพใบเสร็จ
-                  </p>
-                  <Button onClick={() => window.open('/admin/verify-receipt', '_blank')}>
-                    <CheckCircle className="h-4 w-4 mr-2" />
-                    ไปยังหน้ายืนยันข้อมูล
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
+          <TabsContent value="purchases" className="space-y-6">
+            <Card className="bg-white/80 backdrop-blur-sm shadow-lg">
+              <CardHeader>
+                <CardTitle>จัดการการซื้อไม้</CardTitle>
+                <CardDescription>
+                  จัดการข้อมูลการซื้อไม้ทั้งหมด
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Link href="/wood-purchase">
+                    <Button className="w-full h-24 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white shadow-lg hover:shadow-xl transition-all duration-200">
+                      <div className="flex items-center space-x-3">
+                        <Plus className="w-8 h-8" />
+                        <div className="text-left">
+                          <p className="font-semibold text-lg">เพิ่มการซื้อไม้ใหม่</p>
+                          <p className="text-green-100">สร้างรายการซื้อไม้ใหม่</p>
+                        </div>
+                      </div>
+                    </Button>
+                  </Link>
+
+                  <Link href="/wood-purchases">
+                    <Button variant="outline" className="w-full h-24 border-2 border-blue-200 hover:border-blue-300 hover:bg-blue-50 transition-all duration-200">
+                      <div className="flex items-center space-x-3">
+                        <Receipt className="w-8 h-8 text-blue-600" />
+                        <div className="text-left">
+                          <p className="font-semibold text-lg text-blue-700">ดูรายการซื้อไม้</p>
+                          <p className="text-blue-600">จัดการข้อมูลการซื้อไม้ทั้งหมด</p>
+                        </div>
+                      </div>
+                    </Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
-          <TabsContent value="formats" className="mt-6">
-            <ReceiptFormatManager />
+          <TabsContent value="sellers" className="space-y-6">
+            <Card className="bg-white/80 backdrop-blur-sm shadow-lg">
+              <CardHeader>
+                <CardTitle>จัดการผู้ขาย</CardTitle>
+                <CardDescription>
+                  จัดการข้อมูลผู้ขายไม้
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-8">
+                  <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                  <p className="text-gray-600">ฟีเจอร์จัดการผู้ขายจะเปิดใช้งานเร็วๆ นี้</p>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
-          <TabsContent value="reports" className="mt-6">
-            <SummaryReport isAdmin={true} />
-          </TabsContent>
-
-          <TabsContent value="settings" className="mt-6">
-            <div className="grid gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Settings className="w-5 h-5" />
-                    การตั้งค่าระบบ
-                  </CardTitle>
-                  <CardDescription>
-                    จัดการการตั้งค่าต่างๆ ของระบบ
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-4 border rounded-lg">
-                      <h3 className="font-semibold mb-2">การตั้งค่า OCR</h3>
-                      <p className="text-sm text-gray-600 mb-3">
-                        ปรับแต่งการตั้งค่าสำหรับการอ่านข้อความจากใบเสร็จ
-                      </p>
-                      <Button variant="outline" size="sm">
-                        ตั้งค่า OCR
-                      </Button>
+          <TabsContent value="settings" className="space-y-6">
+            <Card className="bg-white/80 backdrop-blur-sm shadow-lg">
+              <CardHeader>
+                <CardTitle>การตั้งค่า</CardTitle>
+                <CardDescription>
+                  จัดการการตั้งค่าระบบ
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <Settings className="w-5 h-5 text-gray-600" />
+                      <div>
+                        <p className="font-medium">การตั้งค่า Document AI</p>
+                        <p className="text-sm text-gray-600">จัดการการตั้งค่า OCR</p>
+                      </div>
                     </div>
-
-                    <div className="p-4 border rounded-lg">
-                      <h3 className="font-semibold mb-2">การตั้งค่าการแจ้งเตือน</h3>
-                      <p className="text-sm text-gray-600 mb-3">
-                        จัดการการแจ้งเตือนเมื่อมีใบเสร็จใหม่
-                      </p>
-                      <Button variant="outline" size="sm">
-                        ตั้งค่าการแจ้งเตือน
-                      </Button>
-                    </div>
-
-                    <div className="p-4 border rounded-lg">
-                      <h3 className="font-semibold mb-2">การสำรองข้อมูล</h3>
-                      <p className="text-sm text-gray-600 mb-3">
-                        สร้างสำรองข้อมูลและกู้คืนข้อมูล
-                      </p>
-                      <Button variant="outline" size="sm">
-                        สำรองข้อมูล
-                      </Button>
-                    </div>
-
-                    <div className="p-4 border rounded-lg">
-                      <h3 className="font-semibold mb-2">การตั้งค่าผู้ใช้</h3>
-                      <p className="text-sm text-gray-600 mb-3">
-                        จัดการผู้ใช้และสิทธิ์การเข้าถึง
-                      </p>
-                      <Button variant="outline" size="sm">
-                        จัดการผู้ใช้
-                      </Button>
-                    </div>
+                    <ArrowRight className="w-5 h-5 text-gray-400" />
                   </div>
-                </CardContent>
-              </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>สถิติระบบ</CardTitle>
-                  <CardDescription>
-                    ข้อมูลสถิติการใช้งานระบบ
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="text-center p-4 bg-blue-50 rounded-lg">
-                      <Users className="w-8 h-8 text-blue-500 mx-auto mb-2" />
-                      <p className="text-2xl font-bold text-blue-600">12</p>
-                      <p className="text-sm text-gray-600">ผู้ขายทั้งหมด</p>
+                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <Users className="w-5 h-5 text-gray-600" />
+                      <div>
+                        <p className="font-medium">การตั้งค่าผู้ใช้</p>
+                        <p className="text-sm text-gray-600">จัดการบัญชีผู้ใช้</p>
+                      </div>
                     </div>
-
-                    <div className="text-center p-4 bg-green-50 rounded-lg">
-                      <Receipt className="w-8 h-8 text-green-500 mx-auto mb-2" />
-                      <p className="text-2xl font-bold text-green-600">156</p>
-                      <p className="text-sm text-gray-600">ใบเสร็จทั้งหมด</p>
-                    </div>
-
-                    <div className="text-center p-4 bg-purple-50 rounded-lg">
-                      <BarChart3 className="w-8 h-8 text-purple-500 mx-auto mb-2" />
-                      <p className="text-2xl font-bold text-purple-600">฿2.5M</p>
-                      <p className="text-sm text-gray-600">ยอดขายรวม</p>
-                    </div>
+                    <ArrowRight className="w-5 h-5 text-gray-400" />
                   </div>
-                </CardContent>
-              </Card>
-            </div>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
       </div>
     </div>
   );
 }
+
+export default withPageAuth(AdminDashboard, 'admin');

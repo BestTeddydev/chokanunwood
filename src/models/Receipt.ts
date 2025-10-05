@@ -140,10 +140,6 @@ const ReceiptSchema = new Schema<IReceipt>({
   grossWeight: { type: Number },
   tareWeight: { type: Number },
   netWeight: { type: Number },
-  deductWeight: { type: Number },
-  remainingWeight: { type: Number },
-  amount: { type: Number },
-  remaining: { type: Number },
   notes: { type: String }
 }, {
   timestamps: true

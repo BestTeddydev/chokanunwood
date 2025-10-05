@@ -1,12 +1,12 @@
 import { cookies } from 'next/headers';
 
-export function getAuthToken(): string | null {
-  const cookieStore = cookies();
+export async function getAuthToken(): Promise<string | null> {
+  const cookieStore = await cookies();
   return cookieStore.get('auth-token')?.value || null;
 }
 
-export function setAuthToken(token: string) {
-  const cookieStore = cookies();
+export async function setAuthToken(token: string) {
+  const cookieStore = await cookies();
   cookieStore.set('auth-token', token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -15,7 +15,7 @@ export function setAuthToken(token: string) {
   });
 }
 
-export function removeAuthToken() {
-  const cookieStore = cookies();
+export async function removeAuthToken() {
+  const cookieStore = await cookies();
   cookieStore.delete('auth-token');
 }
